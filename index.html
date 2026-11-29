@@ -259,7 +259,8 @@ function trackVisitorEvent(action,subject,extra={}){try{if(role==="admin")return
 function openVisitorsDashboard(){if(role!=="admin"){toast("هذا القسم للمشرف فقط");return}document.getElementById("menu").classList.remove("open");noorPushScreen();closeViews();document.getElementById("homeGrid").classList.add("hidden");document.querySelector(".mosqueHero")?.classList.add("hidden");document.getElementById("visitorsView").classList.remove("hidden");renderVisitorsDashboard()}
 function renderVisitorsDashboard(){if(role!=="admin")return;let events=[];try{events=JSON.parse(localStorage.getItem("noor_visitor_activity")||"[]")}catch{};let visitors=[...new Map(events.filter(e=>e.action==="تسجيل دخول").map(e=>[e.visitorId,e])).values()];let unique=[...new Map(events.map(e=>[e.visitorId,e])).values()];let count=a=>events.filter(e=>e.action===a).length;let stats=document.getElementById("visitorStats");if(stats)stats.innerHTML=`<div class="contentItem"><strong>الزوار المسجلون: ${unique.length}</strong><div class="meta">مرات الدخول: ${count("تسجيل دخول")} • قراءة القصائد: ${count("قراءة قصيدة")} • التنزيلات: ${count("تنزيل قصيدة")} • المشاركات: ${count("مشاركة قصيدة")} • الاستماع: ${count("استماع إلى قصيدة")} • النسخ: ${count("نسخ قصيدة")}</div></div>`;let sessions=document.getElementById("visitorSessions");if(sessions)sessions.innerHTML=visitors.length?visitors.slice().reverse().map(e=>`<div class="contentItem"><strong>${escapeHTML(e.name||"زائر")}</strong><div class="meta">المدينة: ${escapeHTML(e.city||"غير محددة")} • العمر: ${escapeHTML(String(e.age||"غير محدد"))} • مدّاح: ${escapeHTML(e.maddah||"غير محدد")}<br>آخر تسجيل دخول مسجل: ${new Date(e.at).toLocaleString("ar-IQ")}</div></div>`).join(""):'<p class="meta">لا توجد بيانات دخول مسجلة بعد.</p>';let activity=document.getElementById("visitorActivity");if(activity)activity.innerHTML=events.length?events.slice().reverse().slice(0,300).map(e=>`<div class="contentItem"><strong>${escapeHTML(e.name||"زائر")} — ${escapeHTML(e.action||"نشاط")}</strong><div>${escapeHTML(e.subject||"")}</div><div class="meta">${escapeHTML(e.city||"")} • ${new Date(e.at).toLocaleString("ar-IQ")}</div></div>`).join(""):'<p class="meta">لا توجد نشاطات مسجلة بعد.</p>'}
 
-function toggleMenu(){document.getElementById("menu").classList.toggle("open")}
+function toggleMenu(){const m=document.getElementById("menu");if(!m)return;m.classList.toggle("open");if(m.classList.contains("open"))noorPushScreen();}
+function closeMenu(){document.getElementById("menu")?.classList.remove("open")}
 function closeViews(){["sectionView","poemDetail","compose","adminPanel","settingsView","aboutView","menuCommandView","archiveView","visitorsView"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("homeGrid").classList.remove("hidden")}
 function backHome(){document.body.classList.remove("settings-mode");document.getElementById("settingsView")?.classList.remove("settings-subpage");renderHomeCards();closeViews();document.getElementById("composeBtn").style.display="block";document.querySelector(".mosqueHero")?.classList.remove("hidden")}
 function sectionDisplayTitle(key){let c=getHomeCards().find(x=>(x.target||"")==="section:"+key);if(c){return [c.title,c.subtitle].filter(Boolean).join(" ")}return sections[key]||key}function openSection(key){noorPushScreen();currentSection=key;document.querySelector(".mosqueHero")?.classList.add("hidden");closeViews();document.querySelector(".mosqueHero")?.classList.add("hidden");document.getElementById("homeGrid").classList.add("hidden");document.getElementById("sectionView").classList.remove("hidden");document.querySelector(".mosqueHero")?.classList.add("hidden");document.getElementById("sectionTitle").textContent=sectionDisplayTitle(key);renderPositionCommands();renderPosts(key)}
@@ -574,6 +575,7 @@ function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style
 let noorBackGuard=false;
 function noorPushScreen(){history.pushState({noorScreen:true},"",location.href);noorBackGuard=true;}
 function noorHandleBack(){
+ const menu=document.getElementById("menu");if(menu&&menu.classList.contains("open")){menu.classList.remove("open");return;}
  const visible=id=>{let e=document.getElementById(id);return e&&!e.classList.contains("hidden")};
  if(visible("poemDetail")){backToPoemList();return;}
  if(visible("sectionView")){backHome();document.querySelector(".mosqueHero")?.classList.remove("hidden");return;}
@@ -582,9 +584,11 @@ function noorHandleBack(){
  if(visible("menuCommandView")||visible("aboutView")){closeViews();document.querySelector(".mosqueHero")?.classList.remove("hidden");return;}
  if(visible("adminPanel")){closeViews();return;}
  }
-window.addEventListener("popstate",function(){noorHandleBack();if(noorBackGuard){history.pushState({noorScreen:true},"",location.href);}});
+window.addEventListener("popstate",function(){noorHandleBack();history.pushState({noorScreen:true},"",location.href);});
+// Maintain a navigation guard so Android back returns within the app rather than closing it.
+window.addEventListener("DOMContentLoaded",()=>{history.pushState({noorScreen:true},"",location.href);});
 
-document.addEventListener("DOMContentLoaded",()=>{let postsBox=document.getElementById("posts");if(postsBox){cleanPoemArtifacts();new MutationObserver(()=>cleanPoemArtifacts()).observe(postsBox,{childList:true,subtree:true});}});
+document.addEventListener("DOMContentLoaded",()=>{try{const track=document.getElementById("tickerTrack");if(track){const groups=track.querySelectorAll(".tickerGroup");if(groups.length===1){track.appendChild(groups[0].cloneNode(true));}track.style.animationDuration="30s";track.style.animationTimingFunction="linear";track.style.animationIterationCount="infinite";}}catch(e){}let postsBox=document.getElementById("posts");if(postsBox){cleanPoemArtifacts();new MutationObserver(()=>cleanPoemArtifacts()).observe(postsBox,{childList:true,subtree:true});}});
 
 renderPositionCommands();
 
