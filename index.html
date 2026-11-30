@@ -202,6 +202,21 @@ body.settings-mode #settingsView #settingsNonAdmin{display:none!important}
 .menuItemIcon{display:inline-flex;align-items:center;justify-content:center;width:30px;min-width:30px;font-size:21px}
 #addedMenuLinks .addedLinkCommand>button:first-child{display:flex!important;align-items:center;gap:13px}
 </style>
+
+<style>
+/* إصلاح القائمة على الهاتف: لا تقص القائمة بسبب رأس الصفحة */
+header, header .top, header .dropdown { overflow:visible!important; }
+header { z-index:10000!important; position:sticky!important; }
+header .dropdown { position:relative!important; z-index:10001!important; }
+header .menuBtn { position:relative!important; z-index:10002!important; cursor:pointer!important; pointer-events:auto!important; touch-action:manipulation!important; }
+header #menu { position:absolute!important; z-index:10003!important; max-height:75vh!important; overflow-y:auto!important; }
+/* تكرار الشريط على مسافة نسخة واحدة بالضبط لتجنب القفزة */
+header .ticker { overflow:hidden!important; }
+header #tickerTrack { width:max-content!important; animation-direction:normal!important; }
+@keyframes scrollLoop { from { transform:translate3d(calc(-1 * var(--ticker-distance, 50%)),0,0); } to { transform:translate3d(0,0,0); } }
+@media(max-width:650px){ header .top { overflow:visible!important; } }
+</style>
+
 </head>
 <body>
 <div id="login" class="login shell"><div class="panel loginPanel">
@@ -232,7 +247,19 @@ body.settings-mode #settingsView #settingsNonAdmin{display:none!important}
  <section id="poemDetail" class="view hidden"><article id="poemPage" style="margin:16px auto;padding:30px 22px;width:100%;max-width:none;background:linear-gradient(145deg,#fffdf8,#f8f0df);border:5px double #b99b5e;border-radius:26px;box-shadow:0 12px 32px #173e3020;position:relative;overflow:hidden"><div style="position:absolute;inset:8px;border:1px solid #d8c49a;border-radius:14px;pointer-events:none"></div><div style="position:relative;text-align:center"><h2 id="detailTitle" style="color:#174637;margin:8px 0 14px;font-size:28px;line-height:1.8"></h2><div id="detailMeta" style="color:#947744;font-size:16px;margin-bottom:24px;line-height:2;border-bottom:1px solid #d8c49a;padding-bottom:14px"></div><div id="detailContent" style="font-size:21px;line-height:1.65;color:#263d34;text-align:center;white-space:pre-wrap;direction:rtl;padding:12px 10px;overflow-wrap:anywhere"></div><div id="detailActions" style="display:flex;position:fixed;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;justify-content:center;flex-wrap:nowrap;gap:8px;margin:0;padding:8px;border:1px solid #d8c49a;border-radius:14px;background:#fffdf8eF;z-index:8"></div></div></article></section><section id="compose" class="view hidden"><h2>ملأ معلومات القصيدة</h2><p><label>اختيار القسم</label><select id="composeSection"><option value="prophet">في مدح الرسول ﷺ</option><option value="ahl">في مدح أهل البيت عليهم السلام</option><option value="companions">في مدح الصحابة رضي الله عنهم</option><option value="righteous">في مدح الصالحين</option></select></p><p><label>اسم القصيدة</label><input id="postTitle" placeholder="اسم القصيدة"></p><p><label>المؤلف (اختياري)</label><input id="postAuthor" placeholder="اسم المؤلف"></p><p><label>تاريخ التأليف (اختياري)</label><input id="postDate" type="date"></p><p><label>رابط الاستماع (يوتيوب أو Google، اختياري)</label><input id="postListenUrl" type="url" placeholder="ضع رابط الاستماع هنا"></p><p><label>نوع المحتوى</label><select id="postType" onchange="typeChanged()"><option value="text">كنص</option><option value="image">كصورة</option><option value="pdf">كملف PDF</option><option value="word">كملف Word</option></select></p><p id="textField"><label>نص القصيدة</label><textarea id="postBody" placeholder="اكتب القصيدة هنا"></textarea></p><p id="fileField" class="hidden"><label>اضغط للتحميل</label><input type="file" id="postFile"></p><p><label>النشر</label><select id="postStatus"><option value="private">خاص لي</option><option value="pending">نشر للجميع</option></select></p><button onclick="savePost()">اضغط للتحميل</button><button class="ghost" onclick="cancelCompose()">إلغاء</button></section>
  <section id="archiveView" class="view hidden"><h2>الأرشيف</h2><div id="archivePosts"></div></section>
  <section id="visitorsView" class="view hidden"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h2>إحصائيات الزوار</h2><button class="ghost" onclick="renderVisitorsDashboard()">تحديث</button></div><p class="meta">سجل الزيارات والنشاطات المسجلة على هذا الجهاز.</p><div id="visitorStats"></div><h3>سجل دخول المستخدمين</h3><div id="visitorSessions"></div><h3>تفاصيل النشاطات</h3><div id="visitorActivity"></div></section><section id="adminPanel" class="view hidden"><h2 id="notificationHeading">الإشعارات</h2><div id="userNotifications" class="hidden"></div><div id="adminNotificationTools" class="hidden"><h3>إرسال تنبيه أو تبليغ للمستخدمين</h3><textarea id="adminBroadcastText" placeholder="اكتب التنبيه أو التبليغ هنا"></textarea><button onclick="sendAdminBroadcast()">إرسال للجميع</button></div><h2 id="adminPanelHeading">طلبات النشر</h2><p class="meta">طلبات النشر تنتظر موافقتك. المحتويات الخاصة لا تظهر للآخرين.</p><div id="pendingPosts"></div><hr><h3>إدارة المحتويات المنشورة</h3><div id="adminPublished"></div></section>
- <section id="settingsView" class="view hidden"><h2>الإعدادات</h2><div id="settingsAdmin" class="hidden"><div id="settingsMenuHome" class="settingsMenuHome"><button class="settingsMenuRow" onclick="settingsNavigate('general')"><span>⚙️</span><span>إعدادات عامة</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('security')"><span>🔒</span><span>إعدادات الأمان</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('ticker')"><span>📜</span><span>الشريط المتحرك</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('mosque')"><span>🕌</span><span>إعدادات صورة الواجهة</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('customCommands')"><span>➕</span><span>إضافة أمر جديد للقائمة</span><span>‹</span></button></div><div id="settingsSubHeader" class="settingsSubHeader hidden"><button class="settingsBack" onclick="settingsMenuBack()">‹</button><span id="settingsSubTitle"></span></div><div id="settingsCustomCommands" class="hidden"><h3>إضافة أمر جديد</h3><p class="meta">حدد اسم الأمر ومكان ظهوره، ثم اختر إن كان يحتوي على رابط.</p><label for="newCommandName">اسم الأمر</label><input id="newCommandName" placeholder="اسم الأمر" style="margin:4px 0"><label for="newCommandLocation">مكان الأمر</label><select id="newCommandLocation" onchange="customCommandLocationChanged()" style="width:100%;margin:4px 0;padding:10px"><option value="login">في شاشة الدخول</option><option value="home">في الشاشة الرئيسية</option><option value="section">داخل أحد أقسام الشاشة الرئيسية</option><option value="menu">في القائمة المنسدلة</option></select><div id="newCommandSectionFields" class="hidden"><label for="newCommandSection">اختر القسم</label><select id="newCommandSection" style="width:100%;margin:4px 0;padding:10px"></select></div><label for="newCommandHasLink">هل يحتوي الأمر على الرابط؟</label><select id="newCommandHasLink" onchange="customCommandLinkChanged()" style="width:100%;margin:4px 0;padding:10px"><option value="no">لا</option><option value="yes">نعم</option></select><div id="newCommandLinkFields" class="hidden"><label for="newCommandUrl">الرابط</label><input id="newCommandUrl" placeholder="https://example.com" dir="ltr" style="margin:4px 0"></div><label for="newCommandIcon">اختر رمزاً للأمر (اختياري)</label><input id="newCommandIcon" placeholder="مثلاً 🌿 أو 🔗" style="margin:4px 0"><button type="button" onclick="addMenuCommand()" style="width:100%">حفظ الأمر</button><hr><h4>الأوامر المضافة</h4><div id="settingsCustomCommandsList"></div></div><div id="homeCardsManager" class="hidden"><h3>إدارة أوامر الشاشة الرئيسية</h3><p class="meta">تغيير العناوين والصور والألوان أو حذف الأوامر وإضافة أوامر جديدة.</p><div id="homeCardsEditor"></div><hr><h4>إضافة أمر جديد</h4><label>عنوان الأمر</label><input id="homeNewTitle" placeholder="عنوان الأمر"><label>رمز أو صورة أعلى الأمر (رمز تعبيري أو صورة)</label><input id="homeNewIcon" placeholder="مثلاً 🌿"><label>صورة (اختياري)</label><input id="homeNewImage" type="file" accept="image/*"><label>لون الخلفية</label><input id="homeNewBg" type="color" value="#fff9e9"><label>لون الكتابة</label><input id="homeNewFg" type="color" value="#06432f"><button onclick="addHomeCard()">إضافة الأمر</button></div><button class="settingsMenuRow" onclick="openHomeCardsManager()"><span>🪄</span><span>تعديل أوامر الشاشة الرئيسية</span><span>‹</span></button><div id="settingsGeneral" class="hidden"><h3>إعدادات عامة</h3><label>اسم المنصة</label><input id="platformName" value="نور المدائح"><h4>إعدادات الألوان</h4><label>لون خلفية الشريط</label><input type="color" id="tickerBg" value="#123d32"><label>لون النجمات / الفواصل</label><input type="color" id="tickerStarsColor" value="#c4a66a"><label>لون الكلمات</label><input type="color" id="tickerWordsColor" value="#f4e5c2"><button onclick="saveGeneralSettings()">حفظ الإعدادات العامة</button></div><div id="settingsTicker" class="hidden"><h3>إعدادات الشريط المتحرك</h3><label>الجمل التي تظهر في الشريط (كل جملة في سطر مستقل)</label><textarea id="tickerPhrases" rows="6" placeholder="اكتب كل جملة في سطر مستقل"></textarea><label>لون الجمل</label><input type="color" id="tickerWordsColor" value="#f4e5c2"><hr><h4>الفاصل بين جملة وأخرى</h4><label>اختر شكل الفاصلة</label><input id="tickerSeparator" value="✦"><label>لون الفاصلة بين الجمل</label><input type="color" id="tickerStarsColor" value="#c4a66a"><hr><h4>الفاصل بين نهاية الجمل وبداية التكرار</h4><label>اختر شكل فاصلة التكرار</label><input id="tickerRepeatSeparator" value="✦ ✦ ✦"><label>لون فاصلة التكرار</label><input type="color" id="tickerRepeatColor" value="#c4a66a"><hr><label>سرعة الشريط المتحرك (بالثواني لكل دورة)</label><input type="number" min="5" max="180" id="tickerSpeed" value="27"><label>لون خلفية الشريط المتحرك</label><input type="color" id="tickerBg" value="#123d32"><button type="button" class="ghost" onclick="restoreTickerBg()">استعادة اللون الأساسي</button><button onclick="saveTickerSettings()">حفظ إعدادات الشريط</button><hr><h4>شريط مؤقت</h4><label>الجملة المؤقتة</label><input id="temporaryTickerText"><label>وقت وتاريخ بدء العرض</label><input id="tickerStart" type="datetime-local"><label>وقت وتاريخ انتهاء العرض</label><input id="tickerEnd" type="datetime-local"><button onclick="saveTemporaryTicker()">حفظ الشريط المؤقت</button> </div><div id="settingsMosque" class="hidden"><h3>إعدادات صورة الواجهة</h3><p class="meta">يمكنك تثبيت صورة واحدة أو تفعيل عرض عدة صور للمسجد النبوي بالتتابع.</p><label style="display:flex;align-items:center;gap:10px;margin:14px 0"><input id="mosqueMultiEnabled" type="checkbox" style="width:auto;transform:scale(1.2)" onchange="toggleMosqueMultiUI()"> تفعيل خاصية الصور المتعددة</label><div id="mosqueMultiOptions" class="hidden"><label>مدة عرض كل صورة (بالثواني)</label><input id="mosqueSlideInterval" type="number" min="2" max="3600" value="8"><label>اختيار أكثر من صورة</label><input id="mosqueMultiUpload" type="file" accept="image/*" multiple><p class="meta">اختر عدة صور دفعة واحدة. ستُضاف إلى قائمة الصور المستخدمة في الواجهة.</p><div id="mosqueSlidesList"></div></div><div id="mosqueSingleOptions"><label>الصورة الثابتة الحالية</label><div id="mosqueSinglePreview" style="margin:8px 0"></div><button type="button" class="ghost" onclick="triggerMosqueUpload()">تغيير الصورة الثابتة</button></div><button type="button" onclick="saveMosqueSettings()">حفظ إعدادات صورة الواجهة</button></div><div id="settingsSecurity" class="hidden"><h3>إعدادات الأمان</h3><label>الرمز السري للمشرف (تغيير الرمز)</label><input id="adminPassNew" type="password" placeholder="رمز جديد"><button onclick="saveAdminPass()">حفظ الرمز</button><hr><h4>الدخول بالبصمة</h4><p>دعم بصمة الوجه أو الإصبع يعتمد على الجهاز والمتصفح، ولا يمكن تفعيله بمجرد واجهة المنصة في هذه النسخة.</p><button onclick="toast('ميزة البصمة تحتاج ربطاً تقنياً إضافياً')">إعداد البصمة</button><hr><h4>إضافة مشرف</h4><label>اسم المشرف</label><input id="newAdminName"><label>رمز المشرف</label><input id="newAdminCode" type="password"><button onclick="addAdminUser()">إضافة مشرف</button><div id="adminsList"></div></div></div><p class="meta" id="settingsNonAdmin">روابط التواصل والإعدادات.</p></section>
+ <section id="settingsView" class="view hidden"><h2>الإعدادات</h2><div id="settingsAdmin" class="hidden"><div id="settingsMenuHome" class="settingsMenuHome"><button class="settingsMenuRow" onclick="settingsNavigate('general')"><span>⚙️</span><span>إعدادات عامة</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('security')"><span>🔒</span><span>إعدادات الأمان</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('ticker')"><span>📜</span><span>الشريط المتحرك</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('mosque')"><span>🕌</span><span>إعدادات صورة الواجهة</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('welcomeAudio')"><span>🔊</span><span>الأوامر الصوتية</span><span>‹</span></button><button class="settingsMenuRow" onclick="settingsNavigate('customCommands')"><span>➕</span><span>إضافة أمر جديد للقائمة</span><span>‹</span></button></div><div id="settingsSubHeader" class="settingsSubHeader hidden"><button class="settingsBack" onclick="settingsMenuBack()">‹</button><span id="settingsSubTitle"></span></div><div id="settingsCustomCommands" class="hidden"><h3>إضافة أمر جديد</h3><p class="meta">حدد اسم الأمر ومكان ظهوره، ثم اختر إن كان يحتوي على رابط.</p><label for="newCommandName">اسم الأمر</label><input id="newCommandName" placeholder="اسم الأمر" style="margin:4px 0"><label for="newCommandLocation">مكان الأمر</label><select id="newCommandLocation" onchange="customCommandLocationChanged()" style="width:100%;margin:4px 0;padding:10px"><option value="login">في شاشة الدخول</option><option value="home">في الشاشة الرئيسية</option><option value="section">داخل أحد أقسام الشاشة الرئيسية</option><option value="menu">في القائمة المنسدلة</option></select><div id="newCommandSectionFields" class="hidden"><label for="newCommandSection">اختر القسم</label><select id="newCommandSection" style="width:100%;margin:4px 0;padding:10px"></select></div><label for="newCommandHasLink">هل يحتوي الأمر على الرابط؟</label><select id="newCommandHasLink" onchange="customCommandLinkChanged()" style="width:100%;margin:4px 0;padding:10px"><option value="no">لا</option><option value="yes">نعم</option></select><div id="newCommandLinkFields" class="hidden"><label for="newCommandUrl">الرابط</label><input id="newCommandUrl" placeholder="https://example.com" dir="ltr" style="margin:4px 0"></div><label for="newCommandIcon">اختر رمزاً للأمر (اختياري)</label><input id="newCommandIcon" placeholder="مثلاً 🌿 أو 🔗" style="margin:4px 0"><button type="button" onclick="addMenuCommand()" style="width:100%">حفظ الأمر</button><hr><h4>الأوامر المضافة</h4><div id="settingsCustomCommandsList"></div></div><div id="homeCardsManager" class="hidden"><h3>إدارة أوامر الشاشة الرئيسية</h3><p class="meta">تغيير العناوين والصور والألوان أو حذف الأوامر وإضافة أوامر جديدة.</p><div id="homeCardsEditor"></div><hr><h4>إضافة أمر جديد</h4><label>عنوان الأمر</label><input id="homeNewTitle" placeholder="عنوان الأمر"><label>رمز أو صورة أعلى الأمر (رمز تعبيري أو صورة)</label><input id="homeNewIcon" placeholder="مثلاً 🌿"><label>صورة (اختياري)</label><input id="homeNewImage" type="file" accept="image/*"><label>لون الخلفية</label><input id="homeNewBg" type="color" value="#fff9e9"><label>لون الكتابة</label><input id="homeNewFg" type="color" value="#06432f"><button onclick="addHomeCard()">إضافة الأمر</button></div><button class="settingsMenuRow" onclick="openHomeCardsManager()"><span>🪄</span><span>تعديل أوامر الشاشة الرئيسية</span><span>‹</span></button><div id="settingsGeneral" class="hidden"><h3>إعدادات عامة</h3><label>اسم المنصة</label><input id="platformName" value="نور المدائح"><h4>إعدادات الألوان</h4><label>لون خلفية الشريط</label><input type="color" id="tickerBg" value="#123d32"><label>لون النجمات / الفواصل</label><input type="color" id="tickerStarsColor" value="#c4a66a"><label>لون الكلمات</label><input type="color" id="tickerWordsColor" value="#f4e5c2"><button onclick="saveGeneralSettings()">حفظ الإعدادات العامة</button></div><div id="settingsTicker" class="hidden"><h3>إعدادات الشريط المتحرك</h3><label>الجمل التي تظهر في الشريط (كل جملة في سطر مستقل)</label><textarea id="tickerPhrases" rows="6" placeholder="اكتب كل جملة في سطر مستقل"></textarea><label>لون الجمل</label><input type="color" id="tickerWordsColor" value="#f4e5c2"><hr><h4>الفاصل بين جملة وأخرى</h4><label>اختر شكل الفاصلة</label><input id="tickerSeparator" value="✦"><label>لون الفاصلة بين الجمل</label><input type="color" id="tickerStarsColor" value="#c4a66a"><hr><h4>الفاصل بين نهاية الجمل وبداية التكرار</h4><label>اختر شكل فاصلة التكرار</label><input id="tickerRepeatSeparator" value="✦ ✦ ✦"><label>لون فاصلة التكرار</label><input type="color" id="tickerRepeatColor" value="#c4a66a"><hr><label>سرعة الشريط المتحرك (بالثواني لكل دورة)</label><input type="number" min="5" max="180" id="tickerSpeed" value="27"><label>لون خلفية الشريط المتحرك</label><input type="color" id="tickerBg" value="#123d32"><button type="button" class="ghost" onclick="restoreTickerBg()">استعادة اللون الأساسي</button><button onclick="saveTickerSettings()">حفظ إعدادات الشريط</button><hr><h4>شريط مؤقت</h4><label>الجملة المؤقتة</label><input id="temporaryTickerText"><label>وقت وتاريخ بدء العرض</label><input id="tickerStart" type="datetime-local"><label>وقت وتاريخ انتهاء العرض</label><input id="tickerEnd" type="datetime-local"><button onclick="saveTemporaryTicker()">حفظ الشريط المؤقت</button> </div><div id="settingsMosque" class="hidden"><h3>إعدادات صورة الواجهة</h3><p class="meta">يمكنك تثبيت صورة واحدة أو تفعيل عرض عدة صور للمسجد النبوي بالتتابع.</p><label style="display:flex;align-items:center;gap:10px;margin:14px 0"><input id="mosqueMultiEnabled" type="checkbox" style="width:auto;transform:scale(1.2)" onchange="toggleMosqueMultiUI()"> تفعيل خاصية الصور المتعددة</label><div id="mosqueMultiOptions" class="hidden"><label>مدة عرض كل صورة (بالثواني)</label><input id="mosqueSlideInterval" type="number" min="2" max="3600" value="8"><label>اختيار أكثر من صورة</label><input id="mosqueMultiUpload" type="file" accept="image/*" multiple><p class="meta">اختر عدة صور دفعة واحدة. ستُضاف إلى قائمة الصور المستخدمة في الواجهة.</p><div id="mosqueSlidesList"></div></div><div id="mosqueSingleOptions"><label>الصورة الثابتة الحالية</label><div id="mosqueSinglePreview" style="margin:8px 0"></div><button type="button" class="ghost" onclick="triggerMosqueUpload()">تغيير الصورة الثابتة</button></div><button type="button" onclick="saveMosqueSettings()">حفظ إعدادات صورة الواجهة</button></div><div id="settingsWelcomeAudio" class="hidden"><h3>الأوامر الصوتية</h3>
+<label style="display:flex;align-items:center;gap:10px;margin:14px 0"><input id="welcomeAutoEnabled" type="checkbox" style="width:auto;transform:scale(1.2)" onchange="saveWelcomeAutoToggle()"> تشغيل الصوت عند فتح التطبيق</label>
+<p class="meta">يمكنك تفعيل التشغيل أو إلغاءه في أي وقت. إذا منع الهاتف التشغيل التلقائي، سيظهر زر لتشغيل التسجيل بلمسة واحدة.</p>
+<div id="welcomeUploadArea"><hr><h4>رفع صوت الترحيب</h4>
+<label for="welcomeAudioUpload">اختر ملفاً صوتياً من الهاتف</label>
+<input id="welcomeAudioUpload" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.opus,.3gp" style="width:100%">
+<p id="welcomeSelectedName" class="meta">لم يتم اختيار ملف بعد.</p>
+<div id="welcomeSelectedActions" class="hidden" style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" onclick="previewSelectedWelcomeAudio()">▶ سماع الصوت للمعاينة</button>
+<button type="button" onclick="saveWelcomeAudioFile()">حفظ</button>
+</div>
+<p class="meta" id="welcomeAudioStatus">لا يوجد تسجيل محفوظ حالياً.</p></div>
+</div><div id="settingsSecurity" class="hidden"><h3>إعدادات الأمان</h3><label>الرمز السري للمشرف (تغيير الرمز)</label><input id="adminPassNew" type="password" placeholder="رمز جديد"><button onclick="saveAdminPass()">حفظ الرمز</button><hr><h4>الدخول بالبصمة</h4><p>دعم بصمة الوجه أو الإصبع يعتمد على الجهاز والمتصفح، ولا يمكن تفعيله بمجرد واجهة المنصة في هذه النسخة.</p><button onclick="toast('ميزة البصمة تحتاج ربطاً تقنياً إضافياً')">إعداد البصمة</button><hr><h4>إضافة مشرف</h4><label>اسم المشرف</label><input id="newAdminName"><label>رمز المشرف</label><input id="newAdminCode" type="password"><button onclick="addAdminUser()">إضافة مشرف</button><div id="adminsList"></div></div></div><p class="meta" id="settingsNonAdmin">روابط التواصل والإعدادات.</p></section>
  <section id="aboutView" class="view hidden"><h2>من نحن</h2><p>منصة تجمع المدائح والذكر الطيب، وتتيح مشاركة المحتوى في أجواء من المحبة والاحترام.</p></section><section id="menuCommandView" class="view hidden"><h2 id="commandTitle"></h2><div id="commandContent"></div></section>
  <button id="composeBtn" onclick="showCompose()" style="display:block;margin:20px auto">＋ إضافة محتوى</button>
 </main>
@@ -259,8 +286,7 @@ function trackVisitorEvent(action,subject,extra={}){try{if(role==="admin")return
 function openVisitorsDashboard(){if(role!=="admin"){toast("هذا القسم للمشرف فقط");return}document.getElementById("menu").classList.remove("open");noorPushScreen();closeViews();document.getElementById("homeGrid").classList.add("hidden");document.querySelector(".mosqueHero")?.classList.add("hidden");document.getElementById("visitorsView").classList.remove("hidden");renderVisitorsDashboard()}
 function renderVisitorsDashboard(){if(role!=="admin")return;let events=[];try{events=JSON.parse(localStorage.getItem("noor_visitor_activity")||"[]")}catch{};let visitors=[...new Map(events.filter(e=>e.action==="تسجيل دخول").map(e=>[e.visitorId,e])).values()];let unique=[...new Map(events.map(e=>[e.visitorId,e])).values()];let count=a=>events.filter(e=>e.action===a).length;let stats=document.getElementById("visitorStats");if(stats)stats.innerHTML=`<div class="contentItem"><strong>الزوار المسجلون: ${unique.length}</strong><div class="meta">مرات الدخول: ${count("تسجيل دخول")} • قراءة القصائد: ${count("قراءة قصيدة")} • التنزيلات: ${count("تنزيل قصيدة")} • المشاركات: ${count("مشاركة قصيدة")} • الاستماع: ${count("استماع إلى قصيدة")} • النسخ: ${count("نسخ قصيدة")}</div></div>`;let sessions=document.getElementById("visitorSessions");if(sessions)sessions.innerHTML=visitors.length?visitors.slice().reverse().map(e=>`<div class="contentItem"><strong>${escapeHTML(e.name||"زائر")}</strong><div class="meta">المدينة: ${escapeHTML(e.city||"غير محددة")} • العمر: ${escapeHTML(String(e.age||"غير محدد"))} • مدّاح: ${escapeHTML(e.maddah||"غير محدد")}<br>آخر تسجيل دخول مسجل: ${new Date(e.at).toLocaleString("ar-IQ")}</div></div>`).join(""):'<p class="meta">لا توجد بيانات دخول مسجلة بعد.</p>';let activity=document.getElementById("visitorActivity");if(activity)activity.innerHTML=events.length?events.slice().reverse().slice(0,300).map(e=>`<div class="contentItem"><strong>${escapeHTML(e.name||"زائر")} — ${escapeHTML(e.action||"نشاط")}</strong><div>${escapeHTML(e.subject||"")}</div><div class="meta">${escapeHTML(e.city||"")} • ${new Date(e.at).toLocaleString("ar-IQ")}</div></div>`).join(""):'<p class="meta">لا توجد نشاطات مسجلة بعد.</p>'}
 
-function toggleMenu(){const m=document.getElementById("menu");if(!m)return;m.classList.toggle("open");if(m.classList.contains("open"))noorPushScreen();}
-function closeMenu(){document.getElementById("menu")?.classList.remove("open")}
+let noorMenuHistoryActive=false,noorSuppressPopOnce=false;function toggleMenu(){const m=document.getElementById("menu");if(!m)return;const opening=!m.classList.contains("open");if(opening){m.classList.add("open");history.pushState({noorMenu:true},"",location.href);noorMenuHistoryActive=true;}else{m.classList.remove("open");if(noorMenuHistoryActive){noorMenuHistoryActive=false;noorSuppressPopOnce=true;history.back();}}const b=document.querySelector(".menuBtn");if(b)b.setAttribute("aria-expanded",m.classList.contains("open")?"true":"false");}
 function closeViews(){["sectionView","poemDetail","compose","adminPanel","settingsView","aboutView","menuCommandView","archiveView","visitorsView"].forEach(id=>document.getElementById(id).classList.add("hidden"));document.getElementById("homeGrid").classList.remove("hidden")}
 function backHome(){document.body.classList.remove("settings-mode");document.getElementById("settingsView")?.classList.remove("settings-subpage");renderHomeCards();closeViews();document.getElementById("composeBtn").style.display="block";document.querySelector(".mosqueHero")?.classList.remove("hidden")}
 function sectionDisplayTitle(key){let c=getHomeCards().find(x=>(x.target||"")==="section:"+key);if(c){return [c.title,c.subtitle].filter(Boolean).join(" ")}return sections[key]||key}function openSection(key){noorPushScreen();currentSection=key;document.querySelector(".mosqueHero")?.classList.add("hidden");closeViews();document.querySelector(".mosqueHero")?.classList.add("hidden");document.getElementById("homeGrid").classList.add("hidden");document.getElementById("sectionView").classList.remove("hidden");document.querySelector(".mosqueHero")?.classList.add("hidden");document.getElementById("sectionTitle").textContent=sectionDisplayTitle(key);renderPositionCommands();renderPosts(key)}
@@ -320,12 +346,13 @@ function applyTicker(){
  const first=document.getElementById("tickerText"), second=document.getElementById("tickerTextCopy"),track=document.getElementById("tickerTrack");
  if(!first||!second||!track)return;
  first.innerHTML=html;second.innerHTML=html;
+ // Seamless loop: two identical groups; translate from 0 to exactly one group's width.
  track.style.animation="none";track.style.transform="translate3d(0,0,0)";
- // Measure one exact copy; move by precisely its width to make the loop seamless.
  const distance=first.getBoundingClientRect().width;
+ if(!distance || !isFinite(distance)){return;}
  track.style.setProperty("--ticker-distance",distance+"px");
  void track.offsetWidth;
- track.style.animation=`scrollLoop ${Math.max(5,Math.min(180,+cfg.speed||27))}s linear infinite`;
+ track.style.animation=`tickerSeamless ${Math.max(5,Math.min(180,+cfg.speed||27))}s linear infinite`; track.style.animationDirection="normal"; track.style.animationTimingFunction="linear"; track.style.animationIterationCount="infinite";
  const header=document.querySelector("header");if(header)header.style.background=cfg.bg||"#123d32";
  const ticker=document.querySelector(".ticker");if(ticker)ticker.style.color=phraseColor;
 }
@@ -340,11 +367,11 @@ function restoreTickerBg(){document.getElementById("tickerBg").value="#123d32";t
 function saveTemporaryTicker(){let temp={text:document.getElementById("temporaryTickerText").value.trim(),start:document.getElementById("tickerStart").value,end:document.getElementById("tickerEnd").value};if(!temp.text||!temp.start||!temp.end||Date.parse(temp.end)<=Date.parse(temp.start)){toast("أدخل الجملة ووقت البداية والنهاية الصحيحين");return}localStorage.setItem("noor_ticker_temp",JSON.stringify(temp));applyTicker();toast("تم حفظ الشريط المؤقت")}
 
 let settingsHistoryActive=false,settingsCurrentSub=null;
-function settingsNavigate(tab){document.getElementById('settingsMenuHome').classList.add('hidden');document.getElementById('settingsView').classList.add('settings-subpage');document.querySelector('#settingsView > h2')?.classList.add('hidden');document.querySelector('#settingsAdmin > button.settingsMenuRow')?.classList.add('hidden');document.getElementById('settingsSubHeader').classList.remove('hidden');document.getElementById('settingsSubTitle').textContent={general:'إعدادات عامة',security:'إعدادات الأمان',ticker:'الشريط المتحرك',mosque:'إعدادات صورة الواجهة',customCommands:'إضافة أمر جديد للقائمة'}[tab]||'الإعدادات';setSettingsTab(tab);if(tab==='customCommands'){populateCustomCommandSections();customCommandLocationChanged();customCommandLinkChanged();renderSettingsCustomCommands();}settingsCurrentSub=tab;if(!settingsHistoryActive){history.pushState({noorSettingsSub:tab},'','#settings-'+tab);settingsHistoryActive=true}else history.replaceState({noorSettingsSub:tab},'','#settings-'+tab);}
-function settingsMenuBack(){settingsHistoryActive=false;settingsCurrentSub=null;document.getElementById('settingsView').classList.remove('settings-subpage');document.querySelector('#settingsView > h2')?.classList.remove('hidden');document.querySelector('#settingsAdmin > button.settingsMenuRow')?.classList.remove('hidden');document.getElementById('settingsMenuHome').classList.remove('hidden');document.getElementById('settingsSubHeader').classList.add('hidden');setSettingsTab('menu');history.replaceState(null,'',location.pathname+location.search);}
-window.addEventListener('popstate',function(){if(document.getElementById('settingsView')&&!document.getElementById('settingsView').classList.contains('hidden')&&settingsCurrentSub){settingsMenuBack();}});
+function settingsNavigate(tab){document.getElementById('settingsMenuHome').classList.add('hidden');document.getElementById('settingsView').classList.add('settings-subpage');document.querySelector('#settingsView > h2')?.classList.add('hidden');document.querySelector('#settingsAdmin > button.settingsMenuRow')?.classList.add('hidden');document.getElementById('settingsSubHeader').classList.remove('hidden');document.getElementById('settingsSubTitle').textContent={general:'إعدادات عامة',security:'إعدادات الأمان',ticker:'الشريط المتحرك',mosque:'إعدادات صورة الواجهة',welcomeAudio:'الأوامر الصوتية',customCommands:'إضافة أمر جديد للقائمة'}[tab]||'الإعدادات';setSettingsTab(tab);if(tab==='customCommands'){populateCustomCommandSections();customCommandLocationChanged();customCommandLinkChanged();renderSettingsCustomCommands();}if(tab==='welcomeAudio'){loadWelcomeSettingsUI();}settingsCurrentSub=tab;settingsHistoryActive=false;}
+function settingsMenuBack(){settingsHistoryActive=false;settingsCurrentSub=null;document.getElementById('settingsView').classList.remove('settings-subpage');document.querySelector('#settingsView > h2')?.classList.remove('hidden');document.querySelector('#settingsAdmin > button.settingsMenuRow')?.classList.remove('hidden');document.getElementById('settingsMenuHome').classList.remove('hidden');document.getElementById('settingsSubHeader').classList.add('hidden');setSettingsTab('menu');}
 
-function setSettingsTab(tab){["settingsGeneral","settingsTicker","settingsSecurity","settingsMosque","homeCardsManager","settingsCustomCommands"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));if(tab!=="menu")document.getElementById({general:"settingsGeneral",ticker:"settingsTicker",security:"settingsSecurity",mosque:"settingsMosque",homeCards:"homeCardsManager",customCommands:"settingsCustomCommands"}[tab])?.classList.remove("hidden");}
+
+function setSettingsTab(tab){["settingsGeneral","settingsTicker","settingsSecurity","settingsMosque","settingsWelcomeAudio","homeCardsManager","settingsCustomCommands"].forEach(id=>document.getElementById(id)?.classList.add("hidden"));if(tab!=="menu")document.getElementById({general:"settingsGeneral",ticker:"settingsTicker",security:"settingsSecurity",mosque:"settingsMosque",welcomeAudio:"settingsWelcomeAudio",homeCards:"homeCardsManager",customCommands:"settingsCustomCommands"}[tab])?.classList.remove("hidden");}
 function saveGeneralSettings(){localStorage.setItem("noor_platform_name",document.getElementById("platformName").value.trim()||"نور المدائح");saveTickerSettings();toast("تم حفظ الإعدادات العامة")}
 function saveAdminPass(){let v=document.getElementById("adminPassNew").value;if(!v){toast("أدخل الرمز الجديد");return}localStorage.setItem("noor_admin_pass",v);document.getElementById("adminPassNew").value="";toast("تم حفظ الرمز في هذا الجهاز (نموذج أولي)")}
 function addAdminUser(){let name=document.getElementById("newAdminName").value.trim(),code=document.getElementById("newAdminCode").value;if(!name||!code){toast("أدخل الاسم والرمز");return}let a=JSON.parse(localStorage.getItem("noor_admins")||"[]");a.push({name,code});localStorage.setItem("noor_admins",JSON.stringify(a));document.getElementById("newAdminName").value="";document.getElementById("newAdminCode").value="";document.getElementById("adminsList").innerHTML="<p>تمت إضافة المشرف إلى قائمة هذا الجهاز.</p>";toast("تمت الإضافة (نموذج أولي محلي)")}
@@ -569,26 +596,141 @@ document.addEventListener("change",function(e){if(e.target&&e.target.id==="mosqu
 );
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="mosqueUpload"){let f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith("image/")){toast("اختر ملف صورة");return;}let reader=new FileReader();reader.onload=function(){try{let src=reader.result;localStorage.setItem("noor_mosque",src);let arr=[];try{arr=JSON.parse(localStorage.getItem("noor_mosque_gallery")||"[]")}catch{};arr=arr.filter(x=>x!==src);arr.unshift(src);arr=arr.slice(0,5);localStorage.setItem("noor_mosque_gallery",JSON.stringify(arr));applyMosque();toast("تم تغيير الصورة وحفظها ضمن الصور السابقة");}catch(err){toast("الصورة كبيرة جداً، اختر صورة أصغر");}};reader.readAsDataURL(f);e.target.value="";}});
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* إعدادات صوت الترحيب: رفع ملف، معاينة، حفظ والتحقق من التخزين */
+const NOOR_WELCOME_DB='noor_welcome_audio_db_v2';
+let noorSelectedWelcomeFile=null, noorSelectedWelcomeUrl=null;
+function noorOpenWelcomeDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open(NOOR_WELCOME_DB,1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('audio'))req.result.createObjectStore('audio')};
+  req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+ });
+}
+async function noorSaveWelcomeBlob(blob){
+ const db=await noorOpenWelcomeDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('audio','readwrite'); tx.objectStore('audio').put(blob,'welcome');
+  tx.oncomplete=()=>{db.close();resolve()}; tx.onerror=()=>{const e=tx.error;db.close();reject(e)};
+ });
+}
+async function noorGetWelcomeBlob(){
+ const db=await noorOpenWelcomeDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('audio','readonly'), req=tx.objectStore('audio').get('welcome');
+  req.onsuccess=()=>{const v=req.result||null;db.close();resolve(v)};
+  req.onerror=()=>{const e=req.error;db.close();reject(e)};
+ });
+}
+async function loadWelcomeSettingsUI(){
+ const enabled=localStorage.getItem('noor_welcome_auto_enabled_v2')==='1'||(localStorage.getItem('noor_welcome_auto_enabled_v2')===null&&localStorage.getItem('noor_welcome_auto_enabled')==='1');
+ const toggle=document.getElementById('welcomeAutoEnabled'); if(toggle)toggle.checked=enabled;
+ let blob=await noorGetWelcomeBlob().catch(()=>null); if(!blob){try{const oldReq=indexedDB.open('noor_welcome_audio_db',1);const oldDb=await new Promise((res,rej)=>{oldReq.onsuccess=()=>res(oldReq.result);oldReq.onerror=()=>rej(oldReq.error)});blob=await new Promise((res,rej)=>{const tx=oldDb.transaction('audio','readonly'),r=tx.objectStore('audio').get('greeting');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)});oldDb.close();if(blob)await noorSaveWelcomeBlob(blob)}catch(e){}}
+ const status=document.getElementById('welcomeAudioStatus');
+ if(status)status.textContent=blob?'يوجد تسجيل محفوظ ('+Math.max(1,Math.round(blob.size/1024))+' كيلوبايت).':'لا يوجد تسجيل محفوظ حالياً.';
+}
+function saveWelcomeAutoToggle(){
+ const enabled=!!document.getElementById('welcomeAutoEnabled')?.checked;
+ localStorage.setItem('noor_welcome_auto_enabled_v2',enabled?'1':'0');
+ toast(enabled?'تم تفعيل تشغيل الصوت عند فتح التطبيق':'تم إلغاء تشغيل الصوت عند فتح التطبيق');
+}
+document.addEventListener('change',e=>{
+ if(e.target?.id!=='welcomeAudioUpload')return;
+ const file=e.target.files?.[0]; if(!file)return;
+ if(!(file.type||'').startsWith('audio/')&&!/\.(mp3|m4a|wav|ogg|aac|opus|3gp)$/i.test(file.name||'')){toast('اختر ملفاً صوتياً صحيحاً');e.target.value='';return}
+ if(file.size>50*1024*1024){toast('حجم الملف أكبر من 50 ميغابايت');e.target.value='';return}
+ noorSelectedWelcomeFile=file;
+ if(noorSelectedWelcomeUrl)URL.revokeObjectURL(noorSelectedWelcomeUrl);
+ noorSelectedWelcomeUrl=URL.createObjectURL(file);
+ document.getElementById('welcomeSelectedName').textContent='الملف المختار: '+file.name;
+ document.getElementById('welcomeSelectedActions').classList.remove('hidden');
+ document.getElementById('welcomeAudioStatus').textContent='استمع إلى الملف للمعاينة، ثم اضغط حفظ.';
+});
+function previewSelectedWelcomeAudio(){
+ if(!noorSelectedWelcomeFile||!noorSelectedWelcomeUrl){toast('اختر ملفاً صوتياً أولاً');return}
+ const a=new Audio(noorSelectedWelcomeUrl); a.play().catch(()=>toast('تعذر تشغيل المعاينة على هذا الجهاز'));
+}
+async function saveWelcomeAudioFile(){
+ if(!noorSelectedWelcomeFile){toast('اختر ملفاً صوتياً أولاً');return}
+ const status=document.getElementById('welcomeAudioStatus'); status.textContent='جارٍ حفظ التسجيل...';
+ try{
+  await noorSaveWelcomeBlob(noorSelectedWelcomeFile);
+  const saved=await noorGetWelcomeBlob();
+  if(!saved||saved.size!==noorSelectedWelcomeFile.size)throw new Error('save verification failed');
+  const name=noorSelectedWelcomeFile.name; noorSelectedWelcomeFile=null;
+  document.getElementById('welcomeAudioUpload').value='';
+  document.getElementById('welcomeSelectedActions').classList.add('hidden');
+  document.getElementById('welcomeSelectedName').textContent='تم حفظ: '+name;
+  if(noorSelectedWelcomeUrl){URL.revokeObjectURL(noorSelectedWelcomeUrl);noorSelectedWelcomeUrl=null}
+  status.textContent='تم الحفظ بنجاح'; toast('تم الحفظ بنجاح');
+ }catch(err){console.error(err);status.textContent='تعذر حفظ التسجيل. تحقق من مساحة التخزين.';toast('تعذر حفظ التسجيل')}
+}
+
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.style.display="block";setTimeout(()=>t.style.display="none",2500)}
 
-// Phone/browser back navigation across platform views
-let noorBackGuard=false;
-function noorPushScreen(){history.pushState({noorScreen:true},"",location.href);noorBackGuard=true;}
+// Android system Back: snapshot the actual visible app screen for reliable return navigation.
+let noorBackCaptureBusy=false;
+const NOOR_MAIN_VIEWS=['sectionView','poemDetail','compose','adminPanel','settingsView','aboutView','menuCommandView','archiveView','visitorsView'];
+function noorScreenSnapshot(){
+ const state={views:{},homeGrid:!document.getElementById('homeGrid')?.classList.contains('hidden'),
+  hero:!document.querySelector('.mosqueHero')?.classList.contains('hidden'),
+  composeBtn:document.getElementById('composeBtn')?.style.display||'',
+  settingsSub:settingsCurrentSub||null,settingsSubpage:document.getElementById('settingsView')?.classList.contains('settings-subpage')||false,
+  menuOpen:document.getElementById('menu')?.classList.contains('open')||false,bodyClasses:['settings-mode','compose-mode','poem-reading'].filter(c=>document.body.classList.contains(c)),
+  scrollY:window.scrollY};
+ NOOR_MAIN_VIEWS.forEach(id=>{const el=document.getElementById(id);state.views[id]=!!el&&!el.classList.contains('hidden')});
+ return state;
+}
+function noorRestoreSnapshot(st){
+ if(!st)return false;
+ NOOR_MAIN_VIEWS.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle('hidden',!st.views?.[id])});
+ const home=document.getElementById('homeGrid');if(home)home.classList.toggle('hidden',!st.homeGrid);
+ document.querySelector('.mosqueHero')?.classList.toggle('hidden',!st.hero);
+ const cb=document.getElementById('composeBtn');if(cb)cb.style.display=st.composeBtn||'block';
+ document.body.classList.remove('settings-mode','compose-mode','poem-reading');(st.bodyClasses||[]).forEach(c=>document.body.classList.add(c));
+ const menu=document.getElementById('menu');if(menu)menu.classList.toggle('open',!!st.menuOpen);
+ settingsCurrentSub=st.settingsSub||null;
+ const sv=document.getElementById('settingsView');if(sv)sv.classList.toggle('settings-subpage',!!st.settingsSubpage);
+ if(st.settingsSub){document.getElementById('settingsMenuHome')?.classList.add('hidden');document.getElementById('settingsSubHeader')?.classList.remove('hidden');}
+ else if(st.views?.settingsView){document.getElementById('settingsMenuHome')?.classList.remove('hidden');document.getElementById('settingsSubHeader')?.classList.add('hidden');}
+ window.scrollTo(0,st.scrollY||0);return true;
+}
+function noorPushScreen(){/* Navigation snapshots are captured centrally for every app command. */}
 function noorHandleBack(){
- const menu=document.getElementById("menu");if(menu&&menu.classList.contains("open")){menu.classList.remove("open");return;}
- const visible=id=>{let e=document.getElementById(id);return e&&!e.classList.contains("hidden")};
- if(visible("poemDetail")){backToPoemList();return;}
- if(visible("sectionView")){backHome();document.querySelector(".mosqueHero")?.classList.remove("hidden");return;}
- if(visible("compose")){document.body.classList.remove("compose-mode");closeViews();document.querySelector(".mosqueHero")?.classList.remove("hidden");document.getElementById("composeBtn").style.display="block";return;}
- if(visible("settingsView")){closeViews();document.querySelector(".mosqueHero")?.classList.remove("hidden");return;}
- if(visible("menuCommandView")||visible("aboutView")){closeViews();document.querySelector(".mosqueHero")?.classList.remove("hidden");return;}
- if(visible("adminPanel")){closeViews();return;}
- }
-window.addEventListener("popstate",function(){noorHandleBack();history.pushState({noorScreen:true},"",location.href);});
-// Maintain a navigation guard so Android back returns within the app rather than closing it.
-window.addEventListener("DOMContentLoaded",()=>{history.pushState({noorScreen:true},"",location.href);});
+ const menu=document.getElementById('menu');
+ if(menu?.classList.contains('open')){menu.classList.remove('open');document.querySelector('.menuBtn')?.setAttribute('aria-expanded','false');return true;}
+ if(document.querySelector('.admin-command-actions')){if(typeof closeCommandMenu==='function')closeCommandMenu();return true;}
+ const modal=document.getElementById('mosqueModal');if(modal&&getComputedStyle(modal).display!=='none'){closeMosqueOptions();return true;}
+ return false;
+}
+function noorCaptureNavigation(e){
+ if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const target=e.target?.closest?.('button,a,[role="button"],.homeCard,.menuItem');if(!target)return;
+ if(target.matches('a[href]')&&target.getAttribute('href')&&target.getAttribute('href')!=='#')return;
+ const before=noorScreenSnapshot();
+ setTimeout(()=>{
+  const after=noorScreenSnapshot();
+  const changed=JSON.stringify(before)!==JSON.stringify(after);
+  if(changed&&!noorBackCaptureBusy){
+   noorBackCaptureBusy=true;
+   history.pushState({noorAppSnapshot:before,noorEntry:true},'',location.href);
+   noorBackCaptureBusy=false;
+  }
+ },0);
+}
+document.addEventListener('click',noorCaptureNavigation,true);
+window.addEventListener('popstate',function(e){
+ if(noorHandleBack())return;
+ const snap=e.state?.noorAppSnapshot;
+ if(snap){noorRestoreSnapshot(snap);return;}
+ // At the home screen, keep the PWA open rather than leaving it on the first Back press.
+ const current=noorScreenSnapshot();
+ if(current.views?.sectionView||current.views?.poemDetail||current.views?.settingsView||current.views?.archiveView||current.views?.visitorsView)backHome();
+ if(!history.state?.noorHomeGuard)history.pushState({noorHomeGuard:true},'',location.href);
+});
+if(!history.state?.noorHomeGuard)history.replaceState({noorHomeGuard:true},'',location.href);
 
-document.addEventListener("DOMContentLoaded",()=>{try{const track=document.getElementById("tickerTrack");if(track){const groups=track.querySelectorAll(".tickerGroup");if(groups.length===1){track.appendChild(groups[0].cloneNode(true));}track.style.animationDuration="30s";track.style.animationTimingFunction="linear";track.style.animationIterationCount="infinite";}}catch(e){}let postsBox=document.getElementById("posts");if(postsBox){cleanPoemArtifacts();new MutationObserver(()=>cleanPoemArtifacts()).observe(postsBox,{childList:true,subtree:true});}});
+document.addEventListener("DOMContentLoaded",()=>{let postsBox=document.getElementById("posts");if(postsBox){cleanPoemArtifacts();new MutationObserver(()=>cleanPoemArtifacts()).observe(postsBox,{childList:true,subtree:true});}});
 
 renderPositionCommands();
 
@@ -620,4 +762,42 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
   });
 }
 </script>
+
+<script>
+/* تشغيل التسجيل المحفوظ عند فتح المنصة؛ عند منع التشغيل التلقائي ننتظر أول لمسة. */
+(function(){
+ let audio=null,started=false,loaded=false,button=null;
+ const enabled=()=>localStorage.getItem('noor_welcome_auto_enabled_v2')==='1';
+ function showPrompt(){
+  if(button||!audio||started||!enabled())return;
+  button=document.createElement('button');button.type='button';button.textContent='🔊 اضغط هنا لتشغيل صوت الترحيب';
+  button.style.cssText='position:fixed;z-index:999999;bottom:18px;left:50%;transform:translateX(-50%);padding:13px 18px;border:0;border-radius:28px;background:#c4a66a;color:#073d2c;font-weight:bold;box-shadow:0 3px 14px #0005';
+  button.addEventListener('click',()=>play(true));document.body.appendChild(button);
+ }
+ function hidePrompt(){button?.remove();button=null}
+ function play(userGesture){
+  if(!enabled()||!audio||started)return;
+  try{audio.currentTime=0;const p=audio.play();if(p&&p.then)p.then(()=>{started=true;hidePrompt()}).catch(()=>{if(userGesture)showPrompt()});else started=true}
+  catch(e){if(userGesture)showPrompt()}
+ }
+ async function init(){
+  try{
+   const req=indexedDB.open('noor_welcome_audio_db_v2',1);
+   const db=await new Promise((res,rej)=>{req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('audio'))req.result.createObjectStore('audio')};req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error)});
+   let blob=await new Promise((res,rej)=>{const tx=db.transaction('audio','readonly'),r=tx.objectStore('audio').get('welcome');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)});db.close();
+   if(!blob){try{const oldReq=indexedDB.open('noor_welcome_audio_db',1);const oldDb=await new Promise((res,rej)=>{oldReq.onsuccess=()=>res(oldReq.result);oldReq.onerror=()=>rej(oldReq.error)});blob=await new Promise((res,rej)=>{const tx=oldDb.transaction('audio','readonly'),r=tx.objectStore('audio').get('greeting');r.onsuccess=()=>res(r.result||null);r.onerror=()=>rej(r.error)});oldDb.close();if(blob){const wr=indexedDB.open('noor_welcome_audio_db_v2',1);const wdb=await new Promise((res,rej)=>{wr.onsuccess=()=>res(wr.result);wr.onerror=()=>rej(wr.error)});await new Promise((res,rej)=>{const tx=wdb.transaction('audio','readwrite');tx.objectStore('audio').put(blob,'welcome');tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});wdb.close()}}catch(e){}}
+   if(blob){audio=new Audio(URL.createObjectURL(blob));audio.preload='auto';audio.load()}
+  }catch(e){console.warn('Welcome audio load failed',e)}
+  loaded=true;if(enabled()&&audio){play(false);showPrompt()}
+ }
+ document.addEventListener('pointerdown',()=>{if(loaded&&!started&&enabled())play(true)},{capture:true,once:true});
+ document.addEventListener('touchstart',()=>{if(loaded&&!started&&enabled())play(true)},{capture:true,passive:true,once:true});
+ init();
+})();
+</script>
+
 </body></html>
+<style id="tickerSeamlessPatch">
+#tickerTrack{animation-name:tickerSeamless!important;animation-timing-function:linear!important;animation-iteration-count:infinite!important;}
+@keyframes tickerSeamless{0%{transform:translate3d(calc(-1 * var(--ticker-distance)),0,0)}100%{transform:translate3d(0,0,0)}}
+</style>
