@@ -719,14 +719,37 @@ function noorCaptureNavigation(e){
  },0);
 }
 document.addEventListener('click',noorCaptureNavigation,true);
+let noorLastHomeBackAt=0;
 window.addEventListener('popstate',function(e){
- if(noorHandleBack())return;
+ // Ignore the history.back() generated when the menu is closed by its own button.
+ if(noorSuppressPopOnce){noorSuppressPopOnce=false;return;}
+ if(noorHandleBack()){
+  // Keep a fresh in-app history entry after closing an overlay/menu.
+  history.pushState({noorHomeGuard:true},'',location.href);
+  return;
+ }
  const snap=e.state?.noorAppSnapshot;
  if(snap){noorRestoreSnapshot(snap);return;}
- // At the home screen, keep the PWA open rather than leaving it on the first Back press.
  const current=noorScreenSnapshot();
- if(current.views?.sectionView||current.views?.poemDetail||current.views?.settingsView||current.views?.archiveView||current.views?.visitorsView)backHome();
- if(!history.state?.noorHomeGuard)history.pushState({noorHomeGuard:true},'',location.href);
+ if(current.views?.sectionView||current.views?.poemDetail||current.views?.compose||
+    current.views?.adminPanel||current.views?.settingsView||current.views?.aboutView||
+    current.views?.menuCommandView||current.views?.archiveView||current.views?.visitorsView){
+  backHome();
+  noorLastHomeBackAt=0;
+  history.pushState({noorHomeGuard:true},'',location.href);
+  return;
+ }
+ // At the home screen, consume the first Back press and let the second leave the PWA.
+ const now=Date.now();
+ if(noorLastHomeBackAt&&now-noorLastHomeBackAt<=2000){
+  noorLastHomeBackAt=0;
+  return;
+ }
+ noorLastHomeBackAt=now;
+ toast('اضغط مرة أخرى للخروج من التطبيق');
+ // Always add a new sentinel. Do not test history.state here: the popped entry
+ // may itself carry noorHomeGuard, which was the cause of the one-press exit.
+ history.pushState({noorHomeGuard:true},'',location.href);
 });
 if(!history.state?.noorHomeGuard)history.replaceState({noorHomeGuard:true},'',location.href);
 
